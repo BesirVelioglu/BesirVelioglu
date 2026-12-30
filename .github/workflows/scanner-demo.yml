@@ -1,0 +1,114 @@
+name: Render document scanner demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/scanner-demo.yml]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - name: Render a synthetic document and scan it with OpenCV
+        run: |
+          python3 -m venv /tmp/scanner-demo
+          /tmp/scanner-demo/bin/pip install --quiet 'opencv-python-headless==4.12.0.88' 'numpy==2.2.6'
+          mkdir -p dist
+          /tmp/scanner-demo/bin/python - <<'PY'
+          import cv2 as cv
+          import numpy as np
+
+          def label(image, text, position, scale, color, weight=1):
+              cv.putText(image, text, position, cv.FONT_HERSHEY_SIMPLEX,
+                         scale, color, weight, cv.LINE_AA)
+
+          width, height = 480, 640
+          paper = np.full((height, width, 3), (238, 248, 252), np.uint8)
+          ink = (49, 40, 32)
+          accent = (120, 100, 82)
+          label(paper, 'SAMPLE DOCUMENT', (35, 66), .87, ink, 2)
+          label(paper, 'PROJECT FIELD NOTE', (35, 102), .53, accent)
+          cv.line(paper, (35, 125), (445, 125), accent, 2, cv.LINE_AA)
+          label(paper, 'Document capture', (35, 170), .67, ink, 2)
+          for y, line in enumerate(('Synthetic document at an angle.',
+                                    'Detect the edges and flatten the page.',
+                                    'Clean the scan with adaptive thresholding.'), 0):
+              label(paper, line, (35, 210 + 27*y), .53, ink)
+          cv.rectangle(paper, (35, 312), (445, 515), accent, 2, cv.LINE_AA)
+          cv.line(paper, (145, 312), (145, 515), accent, 1, cv.LINE_AA)
+          for row, (step, operation) in enumerate((('STEP', 'OPERATION'),
+                                                   ('01', 'Detect edges'),
+                                                   ('02', 'Correct perspective'),
+                                                   ('03', 'Clean up the scan'))):
+              y = 312 + 51*row
+              cv.line(paper, (35, y), (445, y), accent, 1, cv.LINE_AA)
+              label(paper, step, (50, y+33), .53, ink)
+              label(paper, operation, (165, y+33), .53, ink)
+          label(paper, 'SYNTHETIC DEMO DATA', (35, 589), .51, accent)
+
+          frame = (550, 605)
+          y, x = np.mgrid[:frame[1], :frame[0]]
+          grain = 6*np.sin(x/15 + np.sin(y/41)) + 3*np.sin(x/3.7 + y/101)
+          photo = np.stack([57+grain, 77+grain, 101+grain], axis=-1)
+          original = np.float32([[0,0], [width-1,0], [0,height-1], [width-1,height-1]])
+          expected = np.float32([[133,51], [472,135], [62,479], [374,554]])
+          projection = cv.getPerspectiveTransform(original, expected)
+          warped = cv.warpPerspective(paper, projection, frame)
+          mask = cv.warpPerspective(np.ones(paper.shape[:2], np.float32), projection, frame)
+          shadow = np.zeros(photo.shape[:2], np.uint8)
+          cv.fillConvexPoly(shadow, (expected[[0,1,3,2]] + [11,15]).astype(np.int32), 130)
+          shadow = cv.GaussianBlur(shadow, (35,35), 0)
+          desk = photo * (1 - shadow[:,:,None]/255)
+          photo = np.uint8(warped * (.90 + .08*(frame[0]-x)/frame[0])[:,:,None] * mask[:,:,None]
+                          + desk * (1-mask[:,:,None]))
+
+          blurred = cv.GaussianBlur(cv.cvtColor(photo, cv.COLOR_BGR2GRAY), (5,5), 1)
+          edges = cv.Canny(blurred, 70, 150)
+          kernel = np.ones((5,5), np.uint8)
+          edges = cv.erode(cv.dilate(edges, kernel, iterations=2), kernel, iterations=1)
+          contours = cv.findContours(edges, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)[0]
+          corrected = None
+          for contour in sorted(contours, key=cv.contourArea, reverse=True):
+              quad = cv.approxPolyDP(contour, .02*cv.arcLength(contour, True), True)
+              if len(quad) != 4 or cv.contourArea(quad) <= 20000:
+                  continue
+              points = quad.reshape(4, 2)
+              sums = points.sum(axis=1)
+              diffs = np.diff(points, axis=1).ravel()
+              found = np.float32([points[sums.argmin()], points[diffs.argmin()],
+                                  points[diffs.argmax()], points[sums.argmax()]])
+              assert np.max(np.linalg.norm(found-expected, axis=1)) < 20
+              transform = cv.getPerspectiveTransform(found, original)
+              corrected = cv.warpPerspective(photo, transform, (width,height))
+              break
+          assert corrected is not None, 'Document corners were not found'
+          corrected = cv.resize(corrected[20:-20, 20:-20], (width,height))
+          gray = cv.cvtColor(corrected, cv.COLOR_BGR2GRAY)
+          scan = cv.adaptiveThreshold(gray, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                      cv.THRESH_BINARY, 7, 2)
+          scan = cv.medianBlur(scan, 3)
+          assert np.count_nonzero(scan == 0) > 1500, 'Scan is unexpectedly blank'
+
+          demo = np.full((700, 1120, 3), (31, 23, 18), np.uint8)
+          for left, title, subtitle in ((30, 'BEFORE', 'Synthetic document at an angle'),
+                                        (590, 'AFTER', 'Perspective corrected and thresholded')):
+              label(demo, title, (left, 42), .69, (226, 232, 237), 2)
+              label(demo, subtitle, (left, 70), .53, (183, 170, 152))
+          demo[94:665, 30:530] = cv.resize(photo, (500,571), interpolation=cv.INTER_AREA)
+          demo[94:665, 590:1090] = (45, 34, 27)
+          resized = cv.resize(cv.cvtColor(scan, cv.COLOR_GRAY2BGR), (428,571), interpolation=cv.INTER_AREA)
+          demo[94:665, 626:1054] = resized
+          assert cv.imwrite('dist/document-scanner-demo.png', demo, [cv.IMWRITE_PNG_COMPRESSION, 8])
+          PY
+      - name: Publish demo PNG
+        uses: crazy-max/ghaction-github-pages@784813cdc063c729989fcbdf773d335bf831f7d8
+        with:
+          target_branch: profile-demo
+          build_dir: dist
+          keep_history: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
