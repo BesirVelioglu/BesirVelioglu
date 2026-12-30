@@ -10,4 +10,16 @@ At SODEC Technologies, I've contributed to photo overlay detection, ID card mode
 - [Hybrid Log Classification](https://github.com/BesirVelioglu/log-classification-llm-project) combines rules, sentence embeddings with logistic regression, and an LLM fallback in a FastAPI service.
 - [ESP32 Voice Assistant](https://github.com/BesirVelioglu/ESP32-LLM-Assistant) connects classroom sensors with a voice interface that transcribes questions and plays back spoken answers.
 
+## 🧰 Tech stack
+
+![Python](https://img.shields.io/badge/Python-356A97?style=flat-square&logo=python&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-B93822?style=flat-square&logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-007F74?style=flat-square&logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-1667B7?style=flat-square&logo=docker&logoColor=white)
+
+## 📊 GitHub activity
+
+![GitHub stats for BesirVelioglu](https://github-profile-summary-cards.vercel.app/api/cards/stats?username=BesirVelioglu&theme=github_dark)
+
 [LinkedIn](https://www.linkedin.com/in/muhammed-besir-velioglu) · [Medium](https://medium.com/@mbesirvelioglu)
