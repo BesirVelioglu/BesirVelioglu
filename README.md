@@ -10,6 +10,10 @@ At SODEC Technologies, I've contributed to photo overlay detection, ID card mode
 - [Hybrid Log Classification](https://github.com/BesirVelioglu/log-classification-llm-project) combines rules, sentence embeddings with logistic regression, and an LLM fallback in a FastAPI service.
 - [ESP32 Voice Assistant](https://github.com/BesirVelioglu/ESP32-LLM-Assistant) connects classroom sensors with a voice interface that transcribes questions and plays back spoken answers.
 
+### Document scanner demo
+
+<img width="700" alt="Before and after: a tilted synthetic document alongside the perspective-corrected scan" src="https://raw.githubusercontent.com/BesirVelioglu/BesirVelioglu/profile-demo/document-scanner-demo.png">
+
 ## 🧰 Tech stack
 
 ![Python](https://img.shields.io/badge/Python-356A97?style=flat-square&logo=python&logoColor=white)
@@ -21,5 +25,16 @@ At SODEC Technologies, I've contributed to photo overlay detection, ID card mode
 ## 📊 GitHub activity
 
 ![GitHub stats for BesirVelioglu](https://github-profile-summary-cards.vercel.app/api/cards/stats?username=BesirVelioglu&theme=github_dark)
+
+### Last 31 days
+
+[![GitHub contribution activity over the last 31 days](https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=BesirVelioglu&days=31&theme=github-compact&hide_title=true&radius=8)](https://github.com/Ashutosh00710/github-readme-activity-graph)
+
+### Contribution Pac-Man
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/BesirVelioglu/BesirVelioglu/profile-arcade/pacman-contribution-graph-dark.svg">
+  <img alt="Pac-Man animation of BesirVelioglu's GitHub contributions" src="https://raw.githubusercontent.com/BesirVelioglu/BesirVelioglu/profile-arcade/pacman-contribution-graph.svg">
+</picture>
 
 [LinkedIn](https://www.linkedin.com/in/muhammed-besir-velioglu) · [Medium](https://medium.com/@mbesirvelioglu)
