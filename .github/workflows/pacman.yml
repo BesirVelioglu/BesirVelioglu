@@ -1,0 +1,33 @@
+name: Update Pac-Man contribution graph
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pacman.yml]
+  schedule:
+    - cron: '23 3 * * *'
+
+concurrency:
+  group: profile-arcade
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Generate light and dark Pac-Man SVGs
+        uses: abozanona/pacman-contribution-graph@bc7765a57df09cd9ad4fafa082319d91fbc6bd68
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          games: pacman
+      - name: Publish SVGs to the profile-arcade branch
+        uses: crazy-max/ghaction-github-pages@784813cdc063c729989fcbdf773d335bf831f7d8
+        with:
+          target_branch: profile-arcade
+          build_dir: dist
+          keep_history: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
