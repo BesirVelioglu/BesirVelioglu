@@ -12,7 +12,7 @@ At SODEC Technologies, I've contributed to photo overlay detection, ID card mode
 
 ### Document scanner demo
 
-<img width="700" alt="Before and after: a tilted synthetic document alongside the perspective-corrected scan" src="https://raw.githubusercontent.com/BesirVelioglu/BesirVelioglu/profile-demo/document-scanner-demo.png">
+<img width="700" alt="Before and after: a tilted synthetic document alongside the perspective-corrected scan" src="https://raw.githubusercontent.com/BesirVelioglu/BesirVelioglu/b8593b3bcd5e72ef5571395a0479c551350fb0e3/document-scanner-demo.png">
 
 ## 🧰 Tech stack
 
