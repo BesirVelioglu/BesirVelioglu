@@ -10,9 +10,6 @@ At SODEC Technologies, I've contributed to photo overlay detection, ID card mode
 - [Hybrid Log Classification](https://github.com/BesirVelioglu/log-classification-llm-project) combines rules, sentence embeddings with logistic regression, and an LLM fallback in a FastAPI service.
 - [ESP32 Voice Assistant](https://github.com/BesirVelioglu/ESP32-LLM-Assistant) connects classroom sensors with a voice interface that transcribes questions and plays back spoken answers.
 
-### Document scanner demo
-
-<img width="700" alt="Before and after: a tilted synthetic document alongside the perspective-corrected scan" src="https://raw.githubusercontent.com/BesirVelioglu/BesirVelioglu/b8593b3bcd5e72ef5571395a0479c551350fb0e3/document-scanner-demo.png">
 
 ## 🧰 Tech stack
 
